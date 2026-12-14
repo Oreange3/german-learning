@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 const SITE_TITLE = 'German Orange Class For Cool People'
 
 export default function Layout() {
-  const { user, isGuest, isAdmin, logout } = useAuth()
+  const { user, isGuest, isAdmin, isTester, logout } = useAuth()
 
   useEffect(() => {
     document.title = SITE_TITLE
@@ -20,6 +20,7 @@ export default function Layout() {
     { to: '/verbs', label: 'Verbs' },
     { to: '/sentences', label: 'Sentences' },
   ]
+  if (isTester) tabs.push({ to: '/goethe', label: 'Goethe' })
   if (isAdmin) tabs.push({ to: '/course', label: 'Course' })
 
   return (
@@ -60,6 +61,7 @@ export default function Layout() {
                 <p className="user-status">
                   Logged in as <strong>{user.username}</strong>
                   {isAdmin ? ' (admin)' : ''}
+                  {isTester ? ' (exam)' : ''}
                 </p>
                 <p className="user-links">
                   <button type="button" className="linkish" onClick={logout}>

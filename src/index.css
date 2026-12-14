@@ -866,6 +866,18 @@ select {
   padding-left: 22px;
 }
 
+.goethe-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.goethe-actions .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .exam-blank {
   min-height: 32px;
   background: #161410;
