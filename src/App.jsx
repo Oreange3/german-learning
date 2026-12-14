@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import AdminOnly from './components/AdminOnly.jsx'
+import TesterOnly from './components/TesterOnly.jsx'
 import About from './pages/About.jsx'
 import GenderGame from './pages/GenderGame.jsx'
 import ClozeGame from './pages/ClozeGame.jsx'
@@ -24,6 +25,7 @@ const loadTranslate = () => import('./pages/PracticeTranslate.jsx')
 const loadCases = () => import('./pages/PracticeCases.jsx')
 const loadDictionary = () => import('./pages/Dictionary.jsx')
 const loadExam = () => import('./pages/Exam.jsx')
+const loadGoethe = () => import('./pages/GoetheQuiz.jsx')
 
 function Missing() {
   return (
@@ -64,6 +66,7 @@ export default function App() {
         <Route path="/practice/cases" element={<AdminOnly load={loadCases} />} />
         <Route path="/dictionary" element={<AdminOnly load={loadDictionary} />} />
         <Route path="/dictionary/:list" element={<AdminOnly load={loadDictionary} />} />
+        <Route path="/goethe" element={<TesterOnly load={loadGoethe} />} />
         <Route path="/exam" element={<AdminOnly load={loadExam} />} />
         <Route path="/exam/:examId" element={<AdminOnly load={loadExam} />} />
         <Route path="*" element={<Missing />} />
