@@ -92,15 +92,45 @@ export function checkTranslation(guess, variants) {
     }
   }
 
+  const guessBag = bagCounts(guessTokens)
+  const expectedWords = normalizeAnswer(closest).split(' ').filter(Boolean)
+  const expected = expectedTokens.map((token, index) => {
+    const guessEndIndex = index + guessTokens.length - expectedTokens.length
+    const startHit = guessTokens[index] && sameWord(guessTokens[index], token)
+    const endHit =
+      guessEndIndex >= 0 && guessTokens[guessEndIndex] && sameWord(guessTokens[guessEndIndex], token)
+    const text = expectedWords[index] || token
+    if (startHit || endHit) {
+      const key = token.toLocaleLowerCase('de-DE')
+      guessBag.set(key, Math.max(0, (guessBag.get(key) || 0) - 1))
+      return { text, status: 'green' }
+    }
+    return { text, status: 'red', key: token.toLocaleLowerCase('de-DE') }
+  })
+
+  for (const word of expected) {
+    if (word.status !== 'red') continue
+    const left = guessBag.get(word.key) || 0
+    if (left > 0) {
+      word.status = 'yellow'
+      guessBag.set(word.key, left - 1)
+    }
+    delete word.key
+  }
+
   const exact = accepted.some((variant) => {
-    const expected = tokenizeAnswer(variant)
-    return expected.length === guessTokens.length && expected.every((token, index) => sameWord(token, guessTokens[index]))
+    const expectedTokensForVariant = tokenizeAnswer(variant)
+    return (
+      expectedTokensForVariant.length === guessTokens.length &&
+      expectedTokensForVariant.every((token, index) => sameWord(token, guessTokens[index]))
+    )
   })
 
   return {
     closest,
     accepted,
     words,
+    expected,
     missing,
     exact,
   }

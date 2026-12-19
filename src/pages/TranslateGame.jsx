@@ -14,6 +14,18 @@ function starsLabel(count) {
   return `${'★'.repeat(count)}${'☆'.repeat(Math.max(0, 10 - count))}`
 }
 
+function ColoredWords({ words }) {
+  return (
+    <p className="translate-words" lang="de">
+      {words.map((word, wordIndex) => (
+        <span key={`${word.text}-${wordIndex}`} className={`tr-word is-${word.status}`}>
+          {word.text}
+        </span>
+      ))}
+    </p>
+  )
+}
+
 function clampIndex(index, length) {
   if (!length) return 0
   return Math.min(Math.max(0, index), length - 1)
@@ -22,6 +34,55 @@ function clampIndex(index, length) {
 function groupLabel(item) {
   if (!item) return ''
   return item.bank === 2 ? `B2 · ${item.name}` : item.name
+}
+
+function downloadText(filename, text) {
+  const blob = new Blob([`\uFEFF${text}`], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+function translateExportText(answers) {
+  const blocks = []
+  let answered = 0
+  let correct = 0
+
+  for (const pronoun of translatePronouns) {
+    for (const item of sentencesForPronoun(pronoun.id)) {
+      const answer = answers[item.id]
+      if (!answer?.checked) continue
+      answered += 1
+      const result = checkTranslation(answer.typed || '', item.de)
+      if (result.exact) correct += 1
+      const group = translateGroups.find((entry) => entry.id === item.group)
+      blocks.push(
+        [
+          `${answered}. ${pronoun.label} · ${item.en}`,
+          `   You: ${answer.typed || ''}`,
+          `   Right: ${item.de.join(' / ')}`,
+          `   Result: ${result.exact ? 'correct' : 'mistake'}`,
+          `   Group: ${groupLabel(group) || item.group}`,
+        ].join('\n'),
+      )
+    }
+  }
+
+  return {
+    answered,
+    text: [
+      'Translate answers',
+      `Answered: ${answered}`,
+      `Correct: ${correct}`,
+      `Mistakes: ${answered - correct}`,
+      '',
+      blocks.join('\n\n'),
+      '',
+    ].join('\n'),
+  }
 }
 
 function flatIndex(progress, deck) {
@@ -57,6 +118,10 @@ export default function TranslateGame() {
         return checkTranslation(answer.typed || '', item.de).exact ? count + 1 : count
       }, 0),
     [deck, progress.answers],
+  )
+  const answeredCount = useMemo(
+    () => Object.values(progress.answers).filter((answer) => answer?.checked).length,
+    [progress.answers],
   )
 
   useEffect(() => {
@@ -114,6 +179,13 @@ export default function TranslateGame() {
     const fresh = emptyTranslateProgress()
     setProgress(fresh)
     setDraft('')
+  }
+
+  function exportAnswers() {
+    const exported = translateExportText(progress.answers)
+    if (!exported.answered) return
+    const stamp = new Date().toISOString().slice(0, 10)
+    downloadText(`translate-answers-${stamp}.txt`, exported.text)
   }
 
   function insertLetter(letter) {
@@ -238,28 +310,24 @@ export default function TranslateGame() {
             {result ? (
               <>
                 <p className="translate-label">Your answer</p>
-                <p className="translate-words">
-                  {result.words.map((word, wordIndex) => (
-                    <span key={`${word.text}-${wordIndex}`} className={`tr-word is-${word.status}`}>
-                      {word.text}
-                    </span>
-                  ))}
-                  {result.missing.map((word, wordIndex) => (
-                    <span key={`missing-${word}-${wordIndex}`} className="tr-word is-red is-missing">
-                      {word}
-                    </span>
-                  ))}
-                </p>
-                <p className="hint">Green: right place. Yellow: right word, wrong place. Red: wrong or missing.</p>
-                <p className="translate-label">Accepted German</p>
-                <ol className="translate-variants">
-                  {sentence.de.map((variant, variantIndex) => (
-                    <li key={variant}>
-                      {variantIndex === 0 ? 'Primary: ' : 'Also: '}
-                      <span lang="de">{variant}</span>
-                    </li>
-                  ))}
-                </ol>
+                <ColoredWords words={result.words} />
+                <p className="translate-label">Correct</p>
+                <ColoredWords words={result.expected} />
+                <p className="hint">Green: right place. Yellow: right word, wrong place. Red: wrong on your line, or missing on the correct line.</p>
+                {sentence.de.length > 1 ? (
+                  <>
+                    <p className="translate-label">Also accepted</p>
+                    <ol className="translate-variants">
+                      {sentence.de
+                        .filter((variant) => variant !== result.closest)
+                        .map((variant) => (
+                          <li key={variant}>
+                            <span lang="de">{variant}</span>
+                          </li>
+                        ))}
+                    </ol>
+                  </>
+                ) : null}
               </>
             ) : (
               <p className="hint">Type the German sentence, then check. Enter checks it. Enter again, or Enter when Check is off, goes to the next sentence.</p>
@@ -271,6 +339,9 @@ export default function TranslateGame() {
       )}
 
       <p className="translate-clear">
+        <button type="button" className="btn" onClick={exportAnswers} disabled={!answeredCount}>
+          Export
+        </button>
         <button type="button" className="btn" onClick={clearProgress}>
           Clear progress
         </button>
