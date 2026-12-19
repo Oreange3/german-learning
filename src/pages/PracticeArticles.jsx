@@ -1,8 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { displayHeadword, nounsWithGender } from '../data/words.js'
 import { requeueMiss } from '../lib/drill.js'
+import { isTypingTarget, numberFromKey } from '../lib/numberKey.js'
 import { shuffle } from '../lib/text.js'
+
+const ARTICLES = ['der', 'die', 'das']
 
 function nextDeck() {
   return shuffle(nounsWithGender)
@@ -19,6 +22,7 @@ export default function PracticeArticles() {
   const word = deck[index] || nounsWithGender[0]
   const locked = Boolean(picked)
   const isRight = picked && picked === word.article
+  const chooseRef = useRef(null)
 
   function choose(article) {
     if (locked) return
@@ -27,6 +31,22 @@ export default function PracticeArticles() {
     if (article === word.article) setCorrect((n) => n + 1)
     else setDeck((prev) => requeueMiss(prev, index, word, misses.current))
   }
+
+  useEffect(() => {
+    chooseRef.current = choose
+  }, [choose])
+
+  useEffect(() => {
+    function onKey(event) {
+      if (locked || isTypingTarget(event.target)) return
+      const number = numberFromKey(event)
+      if (!number || number > ARTICLES.length) return
+      event.preventDefault()
+      chooseRef.current(ARTICLES[number - 1])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [locked])
 
   function goNext() {
     const nextIndex = index + 1
@@ -60,7 +80,7 @@ export default function PracticeArticles() {
       </div>
 
       <div className="article-row">
-        {['der', 'die', 'das'].map((article) => {
+        {ARTICLES.map((article, articleIndex) => {
           let extra = ''
           if (locked) {
             if (article === word.article) extra = ' right'
@@ -73,7 +93,9 @@ export default function PracticeArticles() {
               className={`article-btn ${article}${extra}`}
               onClick={() => choose(article)}
               disabled={locked}
+              aria-keyshortcuts={String(articleIndex + 1)}
             >
+              <span className="choice-num">{articleIndex + 1}</span>
               {article}
             </button>
           )

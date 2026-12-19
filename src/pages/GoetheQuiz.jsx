@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 import { countBySkill, goetheLevels, goetheQuizzes, officialPracticeUrl } from '../data/goethe/index.js'
+import { isTypingTarget, numberFromKey } from '../lib/numberKey.js'
 import { playResult, primeAudio } from '../lib/sound.js'
 
 function skillLine(quiz) {
@@ -81,6 +82,25 @@ function QuestionCard({ item, index, total, onRecord }) {
     requestAnimationFrame(() => focusCaret(answerRef.current, caret))
   }
 
+  const pickRef = useRef(pick)
+
+  useEffect(() => {
+    pickRef.current = pick
+  }, [pick])
+
+  useEffect(() => {
+    if (!closed || picked !== null) return undefined
+    function onKey(event) {
+      if (isTypingTarget(event.target)) return
+      const number = numberFromKey(event)
+      if (!number || number > item.choices.length) return
+      event.preventDefault()
+      pickRef.current(item.choices[number - 1])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [closed, item.choices, picked])
+
   function finish() {
     primeAudio()
     if (closed) {
@@ -133,8 +153,10 @@ function QuestionCard({ item, index, total, onRecord }) {
                 type="button"
                 className={mark ? `choice-btn ${mark}` : 'choice-btn'}
                 disabled={picked !== null}
+                aria-keyshortcuts={String(item.choices.indexOf(choice) + 1)}
                 onClick={() => pick(choice)}
               >
+                <span className="choice-num">{item.choices.indexOf(choice) + 1}</span>
                 {choice}
               </button>
             )
@@ -151,7 +173,7 @@ function QuestionCard({ item, index, total, onRecord }) {
           />
         </label>
       )}
-      {!closed && !revealed ? <GermanKeys onInsert={insertLetter} /> : null}
+      {!closed && !revealed ? <GermanKeys onInsert={insertLetter} fieldRef={answerRef} /> : null}
       {closed && picked !== null ? (
         <p role="status" className={picked === item.answer ? 'hint' : 'form-error'}>
           {picked === item.answer ? 'Correct.' : `The answer is: ${item.answer}`}

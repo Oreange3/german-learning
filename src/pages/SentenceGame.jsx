@@ -303,7 +303,7 @@ export default function SentenceGame() {
                 lang={answerLang}
               />
             </label>
-            <GermanKeys onInsert={insertLetter} disabled={locked} />
+            <GermanKeys onInsert={insertLetter} disabled={locked} fieldRef={inputRef} />
             {grade ? <WordMarks grade={grade} answerLang={answerLang} /> : null}
             <p className="form-actions">
               <button className="btn btn-gold" type="submit" disabled={locked || !guess.trim()}>

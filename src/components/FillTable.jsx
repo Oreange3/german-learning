@@ -19,6 +19,7 @@ export default function FillTable({ caption, help, headers, rows }) {
   const [revealed, setRevealed] = useState(false)
   const [activeKey, setActiveKey] = useState(null)
   const inputs = useRef({})
+  const activeField = useRef(null)
 
   function setValue(key, value) {
     setValues((prev) => ({ ...prev, [key]: value }))
@@ -75,7 +76,7 @@ export default function FillTable({ caption, help, headers, rows }) {
     <div className="drill-block">
       {caption && <h3>{caption}</h3>}
       {help && <p className="hint">{help}</p>}
-      <GermanKeys onInsert={insertLetter} disabled={!activeKey} />
+      <GermanKeys onInsert={insertLetter} disabled={!activeKey} fieldRef={activeField} />
       <table className="grid-table drill-table">
         <thead>
           <tr>
@@ -106,7 +107,10 @@ export default function FillTable({ caption, help, headers, rows }) {
                       className="fill-input"
                       value={guess}
                       onChange={(event) => setValue(key, event.target.value)}
-                      onFocus={() => setActiveKey(key)}
+                      onFocus={() => {
+                        setActiveKey(key)
+                        activeField.current = inputs.current[key]
+                      }}
                       aria-label={`${headers[c] || 'answer'} row ${r + 1}`}
                       autoComplete="off"
                       autoCapitalize="off"

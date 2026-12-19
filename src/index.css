@@ -986,6 +986,10 @@ h3 .muted {
 }
 
 .article-btn {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
   flex: 1;
   min-height: 48px;
   padding: 12px 8px;
@@ -1531,6 +1535,9 @@ h3 .muted {
 }
 
 .choice-btn {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   width: 100%;
   min-height: 44px;
   padding: 10px 14px;
@@ -1540,6 +1547,14 @@ h3 .muted {
   border: 1px solid #cfc3b0;
   font: 16px/1.4 var(--font);
   cursor: pointer;
+}
+
+.choice-num {
+  flex: 0 0 auto;
+  min-width: 1.1em;
+  color: #7a6a58;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .choice-btn:hover:not(:disabled) {
@@ -1833,6 +1848,9 @@ h3 .muted {
 }
 
 .cloze-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
   min-height: 40px;
   padding: 8px 12px;
   color: var(--paper-ink);
@@ -2222,11 +2240,24 @@ textarea {
 
 .german-keys .btn,
 .german-key {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
   margin: 0;
   min-width: 44px;
   min-height: 42px;
   padding: 8px 12px;
   font-size: 18px;
+}
+
+.german-key .choice-num,
+.article-btn .choice-num {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.cloze-chip.is-selected .choice-num {
+  color: #d8cbb8;
 }
 
 .translate-form textarea:disabled {

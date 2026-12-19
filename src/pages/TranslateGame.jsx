@@ -170,6 +170,12 @@ export default function TranslateGame() {
               ref={answerRef}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault()
+                  event.currentTarget.form?.requestSubmit()
+                }
+              }}
               disabled={checked}
               rows={3}
               autoComplete="off"
@@ -177,7 +183,7 @@ export default function TranslateGame() {
               spellCheck="false"
               lang="de"
             />
-            <GermanKeys onInsert={insertLetter} disabled={checked} />
+            <GermanKeys onInsert={insertLetter} disabled={checked} fieldRef={answerRef} />
             <div className="translate-actions">
               <button className="btn btn-gold" type="submit" disabled={checked || !draft.trim()}>
                 Check
@@ -216,7 +222,7 @@ export default function TranslateGame() {
                 </ol>
               </>
             ) : (
-              <p className="hint">Type the German sentence, then check. You can skip forward without answering.</p>
+              <p className="hint">Type the German sentence, then check. Enter checks it. You can skip forward without answering.</p>
             )}
           </div>
         </div>

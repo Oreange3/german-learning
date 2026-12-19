@@ -116,7 +116,7 @@ export default function PracticeTranslate() {
             autoCapitalize="off"
           />
         </label>
-        <GermanKeys onInsert={insertLetter} disabled={locked} />
+        <GermanKeys onInsert={insertLetter} disabled={locked} fieldRef={answerRef} />
         {verdict === 'right' && <p className="quiz-ok">Richtig!</p>}
         {verdict === 'wrong' && (
           <p className="quiz-bad">

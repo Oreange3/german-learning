@@ -222,7 +222,7 @@ function VerbCard({ verb, scene, index, total, showEn, onAnswered, onNext, nextL
           onGuess={setGuess}
           inputRef={inputRef}
         />
-        {revealed ? null : <GermanKeys onInsert={insertLetter} />}
+        {revealed ? null : <GermanKeys onInsert={insertLetter} fieldRef={inputRef} />}
         {revealed ? (
           <p className="flash-result" role="status">
             {skipped ? (

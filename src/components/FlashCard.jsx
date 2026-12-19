@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isTypingTarget, numberFromKey } from '../lib/numberKey.js'
 import { playResult, primeAudio } from '../lib/sound.js'
 
 export default function FlashCard({
@@ -46,6 +47,25 @@ export default function FlashCard({
     onAnswered?.({ correct: false, picked: 'Unsure', skipped: true })
   }
 
+  const chooseRef = useRef(choose)
+
+  useEffect(() => {
+    chooseRef.current = choose
+  }, [choose])
+
+  useEffect(() => {
+    function onKey(event) {
+      if (settled || revealed) return
+      if (isTypingTarget(event.target)) return
+      const number = numberFromKey(event)
+      if (!number || number > choices.length) return
+      event.preventDefault()
+      chooseRef.current(choices[number - 1])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [choices, revealed, settled])
+
   const tone = shownUnsure ? ' is-skipped' : revealed ? (right ? ' is-right' : ' is-wrong') : ''
   const gapWord = revealed ? answer : ''
 
@@ -83,7 +103,9 @@ export default function FlashCard({
               }`}
               onClick={() => choose(choice)}
               disabled={revealed}
+              aria-keyshortcuts={String(choices.indexOf(choice) + 1)}
             >
+              <span className="choice-num">{choices.indexOf(choice) + 1}</span>
               <span lang="de">{choice}</span>
               {mark}
             </button>

@@ -29,7 +29,7 @@ function Check({ item }) {
         {item.q}
         <input ref={answerRef} value={value} onChange={(event) => setValue(event.target.value)} />
       </label>
-      <GermanKeys onInsert={insertLetter} />
+      <GermanKeys onInsert={insertLetter} fieldRef={answerRef} />
       <button type="submit" className="btn">
         Check
       </button>

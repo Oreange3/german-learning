@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { clozeBlanks, clozePool, clozesFor } from '../data/textBank.js'
 import { dailyPick, localDateKey, readDailyProgress, seededShuffle, writeDailyProgress } from '../lib/daily.js'
+import { isTypingTarget, numberFromKey } from '../lib/numberKey.js'
 import { playResult, primeAudio } from '../lib/sound.js'
 
 function progressKey(level) {
@@ -68,6 +69,30 @@ function ClozeBoard({ item, chips, startFilled, onFinished }) {
     place(blankId, chip)
   }
 
+  const selectRef = useRef(null)
+  const availableRef = useRef(available)
+
+  useEffect(() => {
+    availableRef.current = available
+    selectRef.current = (chip) => {
+      primeAudio()
+      setSelected((current) => (current === chip.key ? null : chip.key))
+    }
+  }, [available])
+
+  useEffect(() => {
+    function onKey(event) {
+      if (finished || isTypingTarget(event.target)) return
+      const list = availableRef.current
+      const number = numberFromKey(event)
+      if (!number || number > list.length) return
+      event.preventDefault()
+      selectRef.current(list[number - 1])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [finished])
+
   const filledCount = Object.keys(placed).length
 
   return (
@@ -105,23 +130,22 @@ function ClozeBoard({ item, chips, startFilled, onFinished }) {
       ) : (
         <>
           <div className="cloze-pool" aria-label="Word pool">
-            {available.map((chip) => (
+            {available.map((chip, chipIndex) => (
               <button
                 key={chip.key}
                 type="button"
                 className={`cloze-chip${selected === chip.key ? ' is-selected' : ''}`}
                 draggable
                 aria-pressed={selected === chip.key}
+                aria-keyshortcuts={chipIndex < 9 ? String(chipIndex + 1) : undefined}
                 onDragStart={(event) => {
                   event.dataTransfer.setData('text/plain', chip.key)
                   event.dataTransfer.effectAllowed = 'move'
                   setSelected(chip.key)
                 }}
-                onClick={() => {
-                  primeAudio()
-                  setSelected((current) => (current === chip.key ? null : chip.key))
-                }}
+                onClick={() => selectRef.current(chip)}
               >
+                {chipIndex < 9 ? <span className="choice-num">{chipIndex + 1}</span> : null}
                 {chip.word}
               </button>
             ))}
