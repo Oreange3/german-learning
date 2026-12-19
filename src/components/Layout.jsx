@@ -18,7 +18,6 @@ export default function Layout() {
     { to: '/luecken', label: 'Lücken' },
     { to: '/pronouns', label: 'Pronouns' },
     { to: '/verbs', label: 'Verbs' },
-    { to: '/sentences', label: 'Sentences' },
     { to: '/translate', label: 'Translate' },
     { to: '/practice', label: 'Practice' },
     { to: '/goethe', label: 'Goethe' },
@@ -44,7 +43,7 @@ export default function Layout() {
             <div>
               <p className="brand-kicker">PRACTICE · THIS BROWSER</p>
               <h1 className="brand-title">{SITE_TITLE}</h1>
-              <p className="brand-tag">Gender, reading, gaps, pronouns, verbs, sentences, translation, practice drills, Goethe quizzes, and the course are open.</p>
+              <p className="brand-tag">Gender, reading, gaps, pronouns, verbs, translation, practice drills, Goethe quizzes, and the course are open.</p>
             </div>
           </div>
 

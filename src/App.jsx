@@ -8,7 +8,6 @@ import LesenGame from './pages/LesenGame.jsx'
 import Login from './pages/Login.jsx'
 import Notes from './pages/Notes.jsx'
 import PronounGame from './pages/PronounGame.jsx'
-import SentenceGame from './pages/SentenceGame.jsx'
 import VerbGame from './pages/VerbGame.jsx'
 import TranslateGame from './pages/TranslateGame.jsx'
 import Practice from './pages/Practice.jsx'
@@ -45,7 +44,6 @@ export default function App() {
         <Route path="/luecken" element={<ClozeGame />} />
         <Route path="/pronouns" element={<PronounGame />} />
         <Route path="/verbs" element={<VerbGame />} />
-        <Route path="/sentences" element={<SentenceGame />} />
         <Route path="/translate" element={<TranslateGame />} />
         <Route path="/practice" element={<Practice />} />
         <Route path="/practice/articles" element={<PracticeArticles />} />
