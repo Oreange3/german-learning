@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
+import { isTypingTarget } from '../lib/numberKey.js'
 import { sentencesForPronoun, translateGroups, translatePronouns } from '../data/translateBank.js'
 import { checkTranslation } from '../lib/translateCheck.js'
 import {
@@ -48,6 +49,15 @@ export default function TranslateGame() {
   const pronounInfo = translatePronouns.find((item) => item.id === pronoun)
   const checked = Boolean(saved?.checked)
   const result = checked && sentence ? checkTranslation(saved.typed || '', sentence.de) : null
+  const correctCount = useMemo(
+    () =>
+      deck.reduce((count, item) => {
+        const answer = progress.answers[item.id]
+        if (!answer?.checked) return count
+        return checkTranslation(answer.typed || '', item.de).exact ? count + 1 : count
+      }, 0),
+    [deck, progress.answers],
+  )
 
   useEffect(() => {
     writeTranslateProgress({
@@ -62,6 +72,16 @@ export default function TranslateGame() {
   useEffect(() => {
     setDraft(saved?.typed || '')
   }, [sentence?.id, saved?.typed])
+
+  useEffect(() => {
+    if (!sentence || checked) return undefined
+    const field = answerRef.current
+    if (!field) return undefined
+    field.focus()
+    const end = field.value.length
+    field.setSelectionRange(end, end)
+    return undefined
+  }, [sentence?.id, checked])
 
   function update(next) {
     setProgress(next)
@@ -103,6 +123,31 @@ export default function TranslateGame() {
     requestAnimationFrame(() => focusCaret(answerRef.current, caret))
   }
 
+  const canCheck = Boolean(sentence) && !checked && Boolean(draft.trim())
+  const canAdvance = Boolean(sentence) && index < deck.length - 1
+
+  function onEnter(event) {
+    if (event.key !== 'Enter' || event.shiftKey) return
+    if (isTypingTarget(event.target) && event.target !== answerRef.current) return
+    event.preventDefault()
+    if (canCheck) {
+      update({
+        ...progress,
+        answers: {
+          ...progress.answers,
+          [sentence.id]: { typed: draft.trim(), checked: true },
+        },
+      })
+      return
+    }
+    if (canAdvance) go(1)
+  }
+
+  useEffect(() => {
+    window.addEventListener('keydown', onEnter)
+    return () => window.removeEventListener('keydown', onEnter)
+  })
+
   const headerLine = sentence
     ? `Translate · Pronoun: ${pronounInfo?.label || pronoun} · Group: ${groupLabel(groupInfo) || sentence.group}`
     : 'Translate'
@@ -142,6 +187,7 @@ export default function TranslateGame() {
 
       <p className="translate-progress">
         {sentence ? `${index + 1} / ${deck.length}` : `0 / ${deck.length}`}
+        {` · ${correctCount} correct`}
         {sentence ? ` · ${checked ? 'Done' : 'Not answered yet'}` : ''}
       </p>
 
@@ -170,12 +216,6 @@ export default function TranslateGame() {
               ref={answerRef}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
-                  event.preventDefault()
-                  event.currentTarget.form?.requestSubmit()
-                }
-              }}
               disabled={checked}
               rows={3}
               autoComplete="off"
@@ -222,7 +262,7 @@ export default function TranslateGame() {
                 </ol>
               </>
             ) : (
-              <p className="hint">Type the German sentence, then check. Enter checks it. You can skip forward without answering.</p>
+              <p className="hint">Type the German sentence, then check. Enter checks it. Enter again, or Enter when Check is off, goes to the next sentence.</p>
             )}
           </div>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 import { acceptedFor, promptFor, sentenceLevels, sentencesFor } from '../data/translateSentences.js'
 import { localDateKey, readDailyProgress, seededShuffle, writeDailyProgress } from '../lib/daily.js'
+import { isTypingTarget } from '../lib/numberKey.js'
 import { gradeSentence } from '../lib/sentenceDiff.js'
 import { playResult, primeAudio } from '../lib/sound.js'
 
@@ -155,13 +156,31 @@ export default function SentenceGame() {
   }
 
   function goNext() {
-    if (!locked) return
+    if (!card) return
     primeAudio()
-    if (mode === 'practice') setPracticeCard(dealPractice(level, card?.id))
-    else setHoldId(null)
+    if (mode === 'practice') setPracticeCard(dealPractice(level, card.id))
+    else if (locked) setHoldId(null)
+    else {
+      const remaining = dailyDeck.filter((item) => !answeredIds.has(item.id))
+      const at = remaining.findIndex((item) => item.id === card.id)
+      const next = remaining[(at + 1) % remaining.length]
+      setHoldId(next && next.id !== card.id ? next.id : card.id)
+    }
     setGuess('')
     setGrade(null)
   }
+
+  useEffect(() => {
+    function onKey(event) {
+      if (!locked) return
+      if (event.key !== 'Enter' || event.shiftKey) return
+      if (isTypingTarget(event.target)) return
+      event.preventDefault()
+      goNext()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   function startPractice() {
     primeAudio()
@@ -183,7 +202,7 @@ export default function SentenceGame() {
         <span className="mark-word is-right">gold word</span> is right. A <span className="mark-word is-wrong">red word</span>{' '}
         is wrong. Only that word changes color.
       </p>
-      <p className="hint">The sentence counts when every word is gold. Enter checks it.</p>
+      <p className="hint">The sentence counts when every word is gold. Enter checks it. Enter again, or Enter when Check is off, goes to the next sentence.</p>
 
       <div className="mode-row" role="group" aria-label="Play mode">
         <button
@@ -291,7 +310,8 @@ export default function SentenceGame() {
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && !event.shiftKey) {
                     event.preventDefault()
-                    event.currentTarget.form?.requestSubmit()
+                    if (locked || !guess.trim()) goNext()
+                    else event.currentTarget.form?.requestSubmit()
                   }
                 }}
                 disabled={locked}
