@@ -6,6 +6,7 @@ export function emptyTranslateProgress() {
     group: 'g1',
     index: 0,
     answers: {},
+    flat: true,
   }
 }
 
@@ -18,6 +19,7 @@ export function readTranslateProgress() {
       group: typeof saved.group === 'string' ? saved.group : 'g1',
       index: Number.isInteger(saved.index) && saved.index >= 0 ? saved.index : 0,
       answers: saved.answers && typeof saved.answers === 'object' ? saved.answers : {},
+      flat: saved.flat === true,
     }
   } catch {
     return emptyTranslateProgress()

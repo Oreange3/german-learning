@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { sentencesFor, translateGroups, translatePronouns } from '../data/translateBank.js'
+import { sentencesForPronoun, translateGroups, translatePronouns } from '../data/translateBank.js'
 import { checkTranslation } from '../lib/translateCheck.js'
 import {
   clearTranslateProgress,
@@ -22,24 +22,40 @@ function groupLabel(item) {
   return item.bank === 2 ? `B2 · ${item.name}` : item.name
 }
 
+function flatIndex(progress, deck) {
+  if (progress.flat) return clampIndex(progress.index, deck.length)
+  const groupIndex = Math.max(
+    0,
+    translateGroups.findIndex((item) => item.id === progress.group),
+  )
+  const groupStart = deck.findIndex((item) => item.group === translateGroups[groupIndex]?.id)
+  const start = groupStart < 0 ? 0 : groupStart
+  const groupLength = deck.filter((item) => item.group === translateGroups[groupIndex]?.id).length || 1
+  return clampIndex(start + clampIndex(progress.index, groupLength), deck.length)
+}
+
 export default function TranslateGame() {
   const [progress, setProgress] = useState(readTranslateProgress)
   const [draft, setDraft] = useState('')
   const pronoun = translatePronouns.some((item) => item.id === progress.pronoun) ? progress.pronoun : 'ich'
-  const group = translateGroups.some((item) => item.id === progress.group) ? progress.group : 'g1'
-  const deck = useMemo(() => sentencesFor(pronoun, group), [pronoun, group])
-  const index = clampIndex(progress.index, deck.length)
+  const deck = useMemo(() => sentencesForPronoun(pronoun), [pronoun])
+  const index = flatIndex(progress, deck)
   const sentence = deck[index] || null
   const saved = sentence ? progress.answers[sentence.id] : null
-  const groupInfo = translateGroups.find((item) => item.id === group)
+  const groupInfo = sentence ? translateGroups.find((item) => item.id === sentence.group) : null
   const pronounInfo = translatePronouns.find((item) => item.id === pronoun)
-  const doneCount = deck.filter((item) => progress.answers[item.id]?.checked).length
   const checked = Boolean(saved?.checked)
   const result = checked && sentence ? checkTranslation(saved.typed || '', sentence.de) : null
 
   useEffect(() => {
-    writeTranslateProgress({ ...progress, pronoun, group, index })
-  }, [progress, pronoun, group, index])
+    writeTranslateProgress({
+      ...progress,
+      pronoun,
+      group: sentence?.group || 'g1',
+      index,
+      flat: true,
+    })
+  }, [progress, pronoun, sentence?.group, index])
 
   useEffect(() => {
     setDraft(saved?.typed || '')
@@ -50,22 +66,11 @@ export default function TranslateGame() {
   }
 
   function choosePronoun(nextPronoun) {
-    update({ ...progress, pronoun: nextPronoun, group: 'g1', index: 0 })
-  }
-
-  function chooseGroup(nextGroup) {
-    update({ ...progress, group: nextGroup, index: 0 })
-  }
-
-  function cycleGroup(delta) {
-    const current = translateGroups.findIndex((item) => item.id === group)
-    const start = current < 0 ? 0 : current
-    const next = (start + delta + translateGroups.length) % translateGroups.length
-    chooseGroup(translateGroups[next].id)
+    update({ ...progress, pronoun: nextPronoun, group: 'g1', index: 0, flat: true })
   }
 
   function go(delta) {
-    update({ ...progress, index: clampIndex(index + delta, deck.length) })
+    update({ ...progress, index: clampIndex(index + delta, deck.length), flat: true })
   }
 
   function submit(event) {
@@ -90,7 +95,7 @@ export default function TranslateGame() {
   }
 
   const headerLine = sentence
-    ? `Translate · Pronoun: ${pronounInfo?.label || pronoun} · Group: ${groupLabel(groupInfo) || group}`
+    ? `Translate · Pronoun: ${pronounInfo?.label || pronoun} · Group: ${groupLabel(groupInfo) || sentence.group}`
     : 'Translate'
 
   return (
@@ -99,13 +104,11 @@ export default function TranslateGame() {
         <p className="translate-kicker">Practice bank · saved in this browser</p>
         <h2>Translate</h2>
         <p className="translate-meta">Pronoun: {pronounInfo?.label || pronoun}</p>
-        <p className="translate-meta">Group: {groupLabel(groupInfo) || group}</p>
         {sentence ? (
           <p className="translate-meta">
             Difficulty: {sentence.stars}* <span className="translate-stars">{starsLabel(sentence.stars)}</span>
           </p>
         ) : null}
-        {groupInfo ? <p className="translate-focus">{groupInfo.focus}</p> : null}
         <p className="sr-only">{headerLine}</p>
       </header>
 
@@ -126,23 +129,10 @@ export default function TranslateGame() {
             ))}
           </div>
         </div>
-        <div>
-          <p className="translate-label">Group</p>
-          <div className="translate-group-cycle">
-            <button type="button" className="slide-arrow" aria-label="Previous group" onClick={() => cycleGroup(-1)}>
-              ←
-            </button>
-            <p className="translate-group-name">{groupLabel(groupInfo) || group}</p>
-            <button type="button" className="slide-arrow" aria-label="Next group" onClick={() => cycleGroup(1)}>
-              →
-            </button>
-          </div>
-        </div>
       </div>
 
       <p className="translate-progress">
-        Group progress: {doneCount} / {deck.length}
-        {sentence ? ` · Sentence ${index + 1} of ${deck.length}` : ''}
+        {sentence ? `${index + 1} / ${deck.length}` : `0 / ${deck.length}`}
         {sentence ? ` · ${checked ? 'Done' : 'Not answered yet'}` : ''}
       </p>
 
@@ -159,6 +149,10 @@ export default function TranslateGame() {
 
           <p className="translate-prompt-label">English</p>
           <p className="translate-prompt">{sentence.en}</p>
+          <p className="translate-group-name">{groupLabel(groupInfo) || sentence.group}</p>
+          {groupInfo && groupInfo.focus !== groupLabel(groupInfo) ? (
+            <p className="translate-focus">{groupInfo.focus}</p>
+          ) : null}
 
           <form className="translate-form" onSubmit={submit}>
             <label htmlFor="translate-answer">Your German</label>
@@ -216,7 +210,7 @@ export default function TranslateGame() {
           </div>
         </div>
       ) : (
-        <p>This group has no sentences.</p>
+        <p>This track has no sentences.</p>
       )}
 
       <p className="translate-clear">

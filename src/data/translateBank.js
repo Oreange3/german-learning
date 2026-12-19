@@ -39993,6 +39993,16 @@ export function sentencesFor(pronounId, groupId) {
   return translateSentences.filter((item) => item.pronoun === pronounId && item.group === groupId)
 }
 
+export function sentencesForPronoun(pronounId) {
+  const order = new Map(translateGroups.map((group, index) => [group.id, index]))
+  return translateSentences
+    .filter((item) => item.pronoun === pronounId)
+    .sort((left, right) => {
+      const groupDelta = (order.get(left.group) ?? 0) - (order.get(right.group) ?? 0)
+      return groupDelta || left.id.localeCompare(right.id)
+    })
+}
+
 export function groupsForBank(bank) {
   return translateGroups.filter((item) => item.bank === bank)
 }
