@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 import { sentencesForPronoun, translateGroups, translatePronouns } from '../data/translateBank.js'
 import { checkTranslation } from '../lib/translateCheck.js'
 import {
@@ -37,6 +38,7 @@ function flatIndex(progress, deck) {
 export default function TranslateGame() {
   const [progress, setProgress] = useState(readTranslateProgress)
   const [draft, setDraft] = useState('')
+  const answerRef = useRef(null)
   const pronoun = translatePronouns.some((item) => item.id === progress.pronoun) ? progress.pronoun : 'ich'
   const deck = useMemo(() => sentencesForPronoun(pronoun), [pronoun])
   const index = flatIndex(progress, deck)
@@ -92,6 +94,13 @@ export default function TranslateGame() {
     const fresh = emptyTranslateProgress()
     setProgress(fresh)
     setDraft('')
+  }
+
+  function insertLetter(letter) {
+    if (checked) return
+    const { next, caret } = insertGermanLetter(answerRef.current, draft, letter)
+    setDraft(next)
+    requestAnimationFrame(() => focusCaret(answerRef.current, caret))
   }
 
   const headerLine = sentence
@@ -158,6 +167,7 @@ export default function TranslateGame() {
             <label htmlFor="translate-answer">Your German</label>
             <textarea
               id="translate-answer"
+              ref={answerRef}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               disabled={checked}
@@ -167,6 +177,7 @@ export default function TranslateGame() {
               spellCheck="false"
               lang="de"
             />
+            <GermanKeys onInsert={insertLetter} disabled={checked} />
             <div className="translate-actions">
               <button className="btn btn-gold" type="submit" disabled={checked || !draft.trim()}>
                 Check

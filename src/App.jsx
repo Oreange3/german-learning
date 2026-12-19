@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
-import AdminOnly from './components/AdminOnly.jsx'
+import OpenPage from './components/OpenPage.jsx'
 import About from './pages/About.jsx'
 import GenderGame from './pages/GenderGame.jsx'
 import ClozeGame from './pages/ClozeGame.jsx'
@@ -55,21 +55,21 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/notes" element={<Notes />} />
         <Route path="/about" element={<About />} />
-        <Route path="/course" element={<AdminOnly load={loadOrange} />} />
-        <Route path="/course/:lessonId" element={<AdminOnly load={loadOldCourse} />} />
-        <Route path="/archive" element={<AdminOnly load={loadOldCourse} />} />
-        <Route path="/archive/:lessonId" element={<AdminOnly load={loadOldCourse} />} />
-        <Route path="/study" element={<AdminOnly load={loadStudy} />} />
-        <Route path="/study/:lessonId" element={<AdminOnly load={loadLesson} />} />
-        <Route path="/levels" element={<AdminOnly load={loadLevels} />} />
-        <Route path="/levels/:levelId" element={<AdminOnly load={loadLevelPage} />} />
-        <Route path="/levels/:levelId/:segment" element={<AdminOnly load={loadLevelPage} />} />
-        <Route path="/programs" element={<AdminOnly load={loadPrograms} />} />
-        <Route path="/programs/:programId" element={<AdminOnly load={loadPrograms} />} />
-        <Route path="/dictionary" element={<AdminOnly load={loadDictionary} />} />
-        <Route path="/dictionary/:list" element={<AdminOnly load={loadDictionary} />} />
-        <Route path="/exam" element={<AdminOnly load={loadExam} />} />
-        <Route path="/exam/:examId" element={<AdminOnly load={loadExam} />} />
+        <Route path="/course" element={<OpenPage load={loadOrange} />} />
+        <Route path="/course/:lessonId" element={<OpenPage load={loadOldCourse} />} />
+        <Route path="/archive" element={<OpenPage load={loadOldCourse} />} />
+        <Route path="/archive/:lessonId" element={<OpenPage load={loadOldCourse} />} />
+        <Route path="/study" element={<OpenPage load={loadStudy} />} />
+        <Route path="/study/:lessonId" element={<OpenPage load={loadLesson} />} />
+        <Route path="/levels" element={<OpenPage load={loadLevels} />} />
+        <Route path="/levels/:levelId" element={<OpenPage load={loadLevelPage} />} />
+        <Route path="/levels/:levelId/:segment" element={<OpenPage load={loadLevelPage} />} />
+        <Route path="/programs" element={<OpenPage load={loadPrograms} />} />
+        <Route path="/programs/:programId" element={<OpenPage load={loadPrograms} />} />
+        <Route path="/dictionary" element={<OpenPage load={loadDictionary} />} />
+        <Route path="/dictionary/:list" element={<OpenPage load={loadDictionary} />} />
+        <Route path="/exam" element={<OpenPage load={loadExam} />} />
+        <Route path="/exam/:examId" element={<OpenPage load={loadExam} />} />
         <Route path="*" element={<Missing />} />
       </Route>
     </Routes>

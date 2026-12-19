@@ -4,6 +4,7 @@ import { PRESENT_ENDINGS, verbCards } from '../data/verbForms.js'
 import { dailyPick, localDateKey, readDailyProgress, writeDailyProgress } from '../lib/daily.js'
 import { playResult, primeAudio } from '../lib/sound.js'
 import { answersMatch } from '../lib/text.js'
+import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 
 const PROGRESS_KEY = 'verbs'
 
@@ -169,6 +170,13 @@ function VerbCard({ verb, scene, index, total, showEn, onAnswered, onNext, nextL
     inputRef.current?.focus()
   }, [settled])
 
+  function insertLetter(letter) {
+    if (revealed) return
+    const { next, caret } = insertGermanLetter(inputRef.current, guess, letter)
+    setGuess(next)
+    requestAnimationFrame(() => focusCaret(inputRef.current, caret))
+  }
+
   function finish(result) {
     setRevealed(true)
     setSkipped(result.skipped)
@@ -214,6 +222,7 @@ function VerbCard({ verb, scene, index, total, showEn, onAnswered, onNext, nextL
           onGuess={setGuess}
           inputRef={inputRef}
         />
+        {revealed ? null : <GermanKeys onInsert={insertLetter} />}
         {revealed ? (
           <p className="flash-result" role="status">
             {skipped ? (

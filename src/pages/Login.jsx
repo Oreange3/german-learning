@@ -32,8 +32,7 @@ export default function Login() {
       ) : null}
       {user?.admin ? (
         <p>
-          Signed in as <strong>{user.username}</strong>.{' '}
-          <Link to="/course">Open the course</Link>.
+          Signed in as <strong>{user.username}</strong>.
         </p>
       ) : null}
       <form className="auth-form" onSubmit={handleSubmit}>

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 import { countBySkill, goetheLevels, goetheQuizzes, officialPracticeUrl } from '../data/goethe/index.js'
 import { playResult, primeAudio } from '../lib/sound.js'
 
@@ -61,6 +62,7 @@ function QuestionCard({ item, index, total, onRecord }) {
   const [picked, setPicked] = useState(null)
   const [draft, setDraft] = useState('')
   const [revealed, setRevealed] = useState(false)
+  const answerRef = useRef(null)
   const closed = item.kind !== 'open'
   const ready = closed ? picked !== null : revealed
   const last = index === total - 1
@@ -70,6 +72,13 @@ function QuestionCard({ item, index, total, onRecord }) {
     primeAudio()
     setPicked(choice)
     playResult(choice === item.answer)
+  }
+
+  function insertLetter(letter) {
+    if (revealed) return
+    const { next, caret } = insertGermanLetter(answerRef.current, draft, letter)
+    setDraft(next)
+    requestAnimationFrame(() => focusCaret(answerRef.current, caret))
   }
 
   function finish() {
@@ -134,9 +143,15 @@ function QuestionCard({ item, index, total, onRecord }) {
       ) : (
         <label className="note-field">
           Your answer
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} lang="de" />
+          <textarea
+            ref={answerRef}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            lang="de"
+          />
         </label>
       )}
+      {!closed && !revealed ? <GermanKeys onInsert={insertLetter} /> : null}
       {closed && picked !== null ? (
         <p role="status" className={picked === item.answer ? 'hint' : 'form-error'}>
           {picked === item.answer ? 'Correct.' : `The answer is: ${item.answer}`}

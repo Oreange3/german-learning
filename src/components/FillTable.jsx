@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import GermanKeys, { focusCaret, insertGermanLetter } from './GermanKeys.jsx'
 import { answersMatch } from '../lib/text.js'
 import { answersFor, isBlankCell } from '../lib/drill.js'
 
@@ -16,6 +17,8 @@ export default function FillTable({ caption, help, headers, rows }) {
   const [values, setValues] = useState({})
   const [checked, setChecked] = useState(false)
   const [revealed, setRevealed] = useState(false)
+  const [activeKey, setActiveKey] = useState(null)
+  const inputs = useRef({})
 
   function setValue(key, value) {
     setValues((prev) => ({ ...prev, [key]: value }))
@@ -48,6 +51,15 @@ export default function FillTable({ caption, help, headers, rows }) {
     setRevealed(false)
   }
 
+  function insertLetter(letter) {
+    if (!activeKey) return
+    const element = inputs.current[activeKey]
+    const current = values[activeKey] || ''
+    const { next, caret } = insertGermanLetter(element, current, letter)
+    setValue(activeKey, next)
+    requestAnimationFrame(() => focusCaret(element, caret))
+  }
+
   let right = 0
   if (checked) {
     rows.forEach((row, r) => {
@@ -63,6 +75,7 @@ export default function FillTable({ caption, help, headers, rows }) {
     <div className="drill-block">
       {caption && <h3>{caption}</h3>}
       {help && <p className="hint">{help}</p>}
+      <GermanKeys onInsert={insertLetter} disabled={!activeKey} />
       <table className="grid-table drill-table">
         <thead>
           <tr>
@@ -87,9 +100,13 @@ export default function FillTable({ caption, help, headers, rows }) {
                 return (
                   <td key={key} className={cls}>
                     <input
+                      ref={(node) => {
+                        inputs.current[key] = node
+                      }}
                       className="fill-input"
                       value={guess}
                       onChange={(event) => setValue(key, event.target.value)}
+                      onFocus={() => setActiveKey(key)}
                       aria-label={`${headers[c] || 'answer'} row ${r + 1}`}
                       autoComplete="off"
                       autoCapitalize="off"

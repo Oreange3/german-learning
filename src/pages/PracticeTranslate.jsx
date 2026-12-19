@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 import { displayHeadword, translatable } from '../data/words.js'
 import { requeueMiss } from '../lib/drill.js'
 import { answersMatch, shuffle } from '../lib/text.js'
@@ -28,6 +29,7 @@ export default function PracticeTranslate() {
   const [correct, setCorrect] = useState(0)
   const [asked, setAsked] = useState(0)
   const misses = useRef({})
+  const answerRef = useRef(null)
 
   const word = deck[index] || translatable[0]
   const locked = Boolean(verdict)
@@ -58,6 +60,13 @@ export default function PracticeTranslate() {
     setDirection(next)
     setGuess('')
     setVerdict('')
+  }
+
+  function insertLetter(letter) {
+    if (locked) return
+    const { next, caret } = insertGermanLetter(answerRef.current, guess, letter)
+    setGuess(next)
+    requestAnimationFrame(() => focusCaret(answerRef.current, caret))
   }
 
   const answerText =
@@ -99,6 +108,7 @@ export default function PracticeTranslate() {
         <label>
           Your translation
           <input
+            ref={answerRef}
             value={guess}
             onChange={(event) => setGuess(event.target.value)}
             disabled={locked}
@@ -106,6 +116,7 @@ export default function PracticeTranslate() {
             autoCapitalize="off"
           />
         </label>
+        <GermanKeys onInsert={insertLetter} disabled={locked} />
         {verdict === 'right' && <p className="quiz-ok">Richtig!</p>}
         {verdict === 'wrong' && (
           <p className="quiz-bad">

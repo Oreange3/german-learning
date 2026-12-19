@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 import { acceptedFor, promptFor, sentenceLevels, sentencesFor } from '../data/translateSentences.js'
 import { localDateKey, readDailyProgress, seededShuffle, writeDailyProgress } from '../lib/daily.js'
 import { gradeSentence } from '../lib/sentenceDiff.js'
@@ -123,6 +124,13 @@ export default function SentenceGame() {
     if (grade) nextRef.current?.focus()
     else inputRef.current?.focus()
   }, [card, grade])
+
+  function insertLetter(letter) {
+    if (locked) return
+    const { next, caret } = insertGermanLetter(inputRef.current, guess, letter)
+    setGuess(next)
+    requestAnimationFrame(() => focusCaret(inputRef.current, caret))
+  }
 
   function check(event) {
     event.preventDefault()
@@ -295,6 +303,7 @@ export default function SentenceGame() {
                 lang={answerLang}
               />
             </label>
+            <GermanKeys onInsert={insertLetter} disabled={locked} />
             {grade ? <WordMarks grade={grade} answerLang={answerLang} /> : null}
             <p className="form-actions">
               <button className="btn btn-gold" type="submit" disabled={locked || !guess.trim()}>
