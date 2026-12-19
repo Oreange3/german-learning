@@ -2156,6 +2156,27 @@ textarea {
   margin: 0 0 8px;
 }
 
+.translate-group-cycle {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0 12px;
+}
+
+.translate-group-cycle .slide-arrow {
+  height: 44px;
+}
+
+.translate-group-name {
+  margin: 0;
+  padding: 10px 12px;
+  text-align: center;
+  color: var(--ink);
+  background: #1a1816;
+  border: 1px solid var(--line);
+}
+
 .translate-progress {
   margin: 8px 0 16px;
   color: var(--muted);

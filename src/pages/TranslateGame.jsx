@@ -17,6 +17,11 @@ function clampIndex(index, length) {
   return Math.min(Math.max(0, index), length - 1)
 }
 
+function groupLabel(item) {
+  if (!item) return ''
+  return item.bank === 2 ? `B2 · ${item.name}` : item.name
+}
+
 export default function TranslateGame() {
   const [progress, setProgress] = useState(readTranslateProgress)
   const [draft, setDraft] = useState('')
@@ -52,6 +57,13 @@ export default function TranslateGame() {
     update({ ...progress, group: nextGroup, index: 0 })
   }
 
+  function cycleGroup(delta) {
+    const current = translateGroups.findIndex((item) => item.id === group)
+    const start = current < 0 ? 0 : current
+    const next = (start + delta + translateGroups.length) % translateGroups.length
+    chooseGroup(translateGroups[next].id)
+  }
+
   function go(delta) {
     update({ ...progress, index: clampIndex(index + delta, deck.length) })
   }
@@ -78,7 +90,7 @@ export default function TranslateGame() {
   }
 
   const headerLine = sentence
-    ? `Translate · Pronoun: ${pronounInfo?.label || pronoun} · Group: ${groupInfo?.name || group}`
+    ? `Translate · Pronoun: ${pronounInfo?.label || pronoun} · Group: ${groupLabel(groupInfo) || group}`
     : 'Translate'
 
   return (
@@ -87,7 +99,7 @@ export default function TranslateGame() {
         <p className="translate-kicker">Practice bank · saved in this browser</p>
         <h2>Translate</h2>
         <p className="translate-meta">Pronoun: {pronounInfo?.label || pronoun}</p>
-        <p className="translate-meta">Group: {groupInfo?.name || group}</p>
+        <p className="translate-meta">Group: {groupLabel(groupInfo) || group}</p>
         {sentence ? (
           <p className="translate-meta">
             Difficulty: {sentence.stars}* <span className="translate-stars">{starsLabel(sentence.stars)}</span>
@@ -116,18 +128,14 @@ export default function TranslateGame() {
         </div>
         <div>
           <p className="translate-label">Group</p>
-          <div className="mode-row" role="group" aria-label="Sentence group">
-            {translateGroups.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={group === item.id ? 'btn btn-red' : 'btn'}
-                aria-pressed={group === item.id}
-                onClick={() => chooseGroup(item.id)}
-              >
-                {item.bank === 2 ? `B2 · ${item.name}` : item.name}
-              </button>
-            ))}
+          <div className="translate-group-cycle">
+            <button type="button" className="slide-arrow" aria-label="Previous group" onClick={() => cycleGroup(-1)}>
+              ←
+            </button>
+            <p className="translate-group-name">{groupLabel(groupInfo) || group}</p>
+            <button type="button" className="slide-arrow" aria-label="Next group" onClick={() => cycleGroup(1)}>
+              →
+            </button>
           </div>
         </div>
       </div>
