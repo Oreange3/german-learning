@@ -25,7 +25,7 @@ export default function Login() {
     <section className="panel">
       <h2>Log on</h2>
       <p>Type a username. A learner leaves the password blank. It is saved only in this browser.</p>
-      {user && !user.admin && !user.tester ? (
+      {user && !user.admin ? (
         <p className="hint">
           You are logged in as <strong>{user.username}</strong>. Submitting the form switches the name.
         </p>
@@ -36,13 +36,6 @@ export default function Login() {
           <Link to="/course">Open the course</Link>.
         </p>
       ) : null}
-      {user?.tester ? (
-        <p>
-          Signed in as <strong>{user.username}</strong>.{' '}
-          <Link to="/goethe">Open the Goethe quizzes</Link>.
-        </p>
-      ) : null}
-
       <form className="auth-form" onSubmit={handleSubmit}>
         <label>
           Username
@@ -62,7 +55,7 @@ export default function Login() {
             autoComplete="current-password"
           />
         </label>
-        <p className="hint">Leave the password blank for a learner name. The admin account and the exam account need a password.</p>
+        <p className="hint">Leave the password blank for a learner name. The admin account needs a password.</p>
         {error ? <p className="form-error">{error}</p> : null}
         <p className="form-actions">
           <button className="btn btn-gold" type="submit">

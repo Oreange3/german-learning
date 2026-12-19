@@ -2110,3 +2110,175 @@ textarea {
     transition: none !important;
   }
 }
+
+.translate-game {
+  padding: 22px 22px 18px;
+}
+
+.translate-head {
+  margin-bottom: 18px;
+}
+
+.translate-kicker,
+.translate-label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.translate-game h2 {
+  margin-bottom: 10px;
+  border-bottom: 0;
+  padding-bottom: 0;
+  font-size: 28px;
+}
+
+.translate-meta {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.translate-focus {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.translate-stars {
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.translate-pickers {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.translate-progress {
+  margin: 8px 0 16px;
+  color: var(--muted);
+}
+
+.translate-stage {
+  padding: 20px 18px 16px;
+  background: #1a1816;
+  border: 1px solid var(--line);
+}
+
+.translate-nav,
+.translate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.translate-nav .btn,
+.translate-actions .btn,
+.translate-clear .btn {
+  margin: 0;
+  min-height: 42px;
+  min-width: 96px;
+}
+
+.translate-prompt-label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.translate-prompt {
+  margin: 0 0 18px;
+  color: var(--ink);
+  font: 26px/1.35 Georgia, 'Times New Roman', serif;
+}
+
+.translate-game .translate-form textarea {
+  min-height: 96px;
+}
+
+.translate-form textarea:disabled {
+  color: #d8d0c4;
+  background: #161410;
+}
+
+.translate-feedback {
+  min-height: 148px;
+  padding-top: 4px;
+}
+
+.translate-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.tr-word {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  font-weight: bold;
+}
+
+.tr-word.is-green {
+  color: #d7f5d2;
+  background: #1d3a22;
+  border-color: #2f7d3a;
+}
+
+.tr-word.is-yellow {
+  color: #2a2208;
+  background: #e6c85a;
+  border-color: #c9a227;
+}
+
+.tr-word.is-red {
+  color: #ffe4e1;
+  background: #5a2420;
+  border-color: #b42318;
+}
+
+.tr-word.is-missing {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.translate-variants {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.translate-variants li {
+  margin: 0 0 6px;
+}
+
+.translate-clear {
+  margin: 16px 0 0;
+}
+
+@media (max-width: 700px) {
+  .translate-game {
+    padding: 16px 12px 14px;
+  }
+
+  .translate-game h2 {
+    font-size: 24px;
+  }
+
+  .translate-prompt {
+    font-size: 22px;
+  }
+
+  .translate-stage {
+    padding: 16px 12px 12px;
+  }
+
+  .translate-nav .btn,
+  .translate-actions .btn,
+  .translate-clear .btn {
+    flex: 1 1 120px;
+  }
+}

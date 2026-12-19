@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import AdminOnly from './components/AdminOnly.jsx'
-import TesterOnly from './components/TesterOnly.jsx'
 import About from './pages/About.jsx'
 import GenderGame from './pages/GenderGame.jsx'
 import ClozeGame from './pages/ClozeGame.jsx'
@@ -11,6 +10,12 @@ import Notes from './pages/Notes.jsx'
 import PronounGame from './pages/PronounGame.jsx'
 import SentenceGame from './pages/SentenceGame.jsx'
 import VerbGame from './pages/VerbGame.jsx'
+import TranslateGame from './pages/TranslateGame.jsx'
+import Practice from './pages/Practice.jsx'
+import PracticeArticles from './pages/PracticeArticles.jsx'
+import PracticeTranslate from './pages/PracticeTranslate.jsx'
+import PracticeCases from './pages/PracticeCases.jsx'
+import GoetheQuiz from './pages/GoetheQuiz.jsx'
 
 const loadOrange = () => import('./pages/OrangeCourse.jsx')
 const loadOldCourse = () => import('./pages/Course.jsx')
@@ -19,13 +24,8 @@ const loadLesson = () => import('./pages/Lesson.jsx')
 const loadLevels = () => import('./pages/Levels.jsx')
 const loadLevelPage = () => import('./pages/LevelPage.jsx')
 const loadPrograms = () => import('./pages/Programs.jsx')
-const loadPractice = () => import('./pages/Practice.jsx')
-const loadArticles = () => import('./pages/PracticeArticles.jsx')
-const loadTranslate = () => import('./pages/PracticeTranslate.jsx')
-const loadCases = () => import('./pages/PracticeCases.jsx')
 const loadDictionary = () => import('./pages/Dictionary.jsx')
 const loadExam = () => import('./pages/Exam.jsx')
-const loadGoethe = () => import('./pages/GoetheQuiz.jsx')
 
 function Missing() {
   return (
@@ -46,6 +46,12 @@ export default function App() {
         <Route path="/pronouns" element={<PronounGame />} />
         <Route path="/verbs" element={<VerbGame />} />
         <Route path="/sentences" element={<SentenceGame />} />
+        <Route path="/translate" element={<TranslateGame />} />
+        <Route path="/practice" element={<Practice />} />
+        <Route path="/practice/articles" element={<PracticeArticles />} />
+        <Route path="/practice/translate" element={<PracticeTranslate />} />
+        <Route path="/practice/cases" element={<PracticeCases />} />
+        <Route path="/goethe" element={<GoetheQuiz />} />
         <Route path="/login" element={<Login />} />
         <Route path="/notes" element={<Notes />} />
         <Route path="/about" element={<About />} />
@@ -60,13 +66,8 @@ export default function App() {
         <Route path="/levels/:levelId/:segment" element={<AdminOnly load={loadLevelPage} />} />
         <Route path="/programs" element={<AdminOnly load={loadPrograms} />} />
         <Route path="/programs/:programId" element={<AdminOnly load={loadPrograms} />} />
-        <Route path="/practice" element={<AdminOnly load={loadPractice} />} />
-        <Route path="/practice/articles" element={<AdminOnly load={loadArticles} />} />
-        <Route path="/practice/translate" element={<AdminOnly load={loadTranslate} />} />
-        <Route path="/practice/cases" element={<AdminOnly load={loadCases} />} />
         <Route path="/dictionary" element={<AdminOnly load={loadDictionary} />} />
         <Route path="/dictionary/:list" element={<AdminOnly load={loadDictionary} />} />
-        <Route path="/goethe" element={<TesterOnly load={loadGoethe} />} />
         <Route path="/exam" element={<AdminOnly load={loadExam} />} />
         <Route path="/exam/:examId" element={<AdminOnly load={loadExam} />} />
         <Route path="*" element={<Missing />} />

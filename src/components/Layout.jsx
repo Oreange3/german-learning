@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 const SITE_TITLE = 'German Orange Class For Cool People'
 
 export default function Layout() {
-  const { user, isGuest, isAdmin, isTester, logout } = useAuth()
+  const { user, isGuest, isAdmin, logout } = useAuth()
 
   useEffect(() => {
     document.title = SITE_TITLE
@@ -19,8 +19,10 @@ export default function Layout() {
     { to: '/pronouns', label: 'Pronouns' },
     { to: '/verbs', label: 'Verbs' },
     { to: '/sentences', label: 'Sentences' },
+    { to: '/translate', label: 'Translate' },
+    { to: '/practice', label: 'Practice' },
+    { to: '/goethe', label: 'Goethe' },
   ]
-  if (isTester) tabs.push({ to: '/goethe', label: 'Goethe' })
   if (isAdmin) tabs.push({ to: '/course', label: 'Course' })
 
   return (
@@ -40,9 +42,9 @@ export default function Layout() {
               <span />
             </div>
             <div>
-              <p className="brand-kicker">DAILY PRACTICE · THIS BROWSER</p>
+              <p className="brand-kicker">PRACTICE · THIS BROWSER</p>
               <h1 className="brand-title">{SITE_TITLE}</h1>
-              <p className="brand-tag">Gender, reading, gaps, pronouns, verbs, and sentences are open. The course is for the admin.</p>
+              <p className="brand-tag">Gender, reading, gaps, pronouns, verbs, sentences, translation, practice drills, and Goethe quizzes are open. The course is for the admin.</p>
             </div>
           </div>
 
@@ -61,7 +63,6 @@ export default function Layout() {
                 <p className="user-status">
                   Logged in as <strong>{user.username}</strong>
                   {isAdmin ? ' (admin)' : ''}
-                  {isTester ? ' (exam)' : ''}
                 </p>
                 <p className="user-links">
                   <button type="button" className="linkish" onClick={logout}>
@@ -87,7 +88,7 @@ export default function Layout() {
         </nav>
 
         {isGuest ? (
-          <div className="guest-banner">Games and comments are open. The course stays closed until an admin logs on.</div>
+          <div className="guest-banner">Games, practice drills, Goethe quizzes, and comments are open. The course stays closed until an admin logs on.</div>
         ) : null}
 
         <div className="body-grid" style={{ gridTemplateColumns: '1fr' }}>
