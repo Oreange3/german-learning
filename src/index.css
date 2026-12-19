@@ -2205,6 +2205,30 @@ textarea {
   min-height: 96px;
 }
 
+.translate-game .german-keys {
+  margin-top: 16px;
+}
+
+.translate-game .translate-actions {
+  margin-top: 18px;
+}
+
+.german-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.german-keys .btn,
+.german-key {
+  margin: 0;
+  min-width: 44px;
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: 18px;
+}
+
 .translate-form textarea:disabled {
   color: #d8d0c4;
   background: #161410;

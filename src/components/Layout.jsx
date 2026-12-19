@@ -22,8 +22,8 @@ export default function Layout() {
     { to: '/translate', label: 'Translate' },
     { to: '/practice', label: 'Practice' },
     { to: '/goethe', label: 'Goethe' },
+    { to: '/course', label: 'Course' },
   ]
-  if (isAdmin) tabs.push({ to: '/course', label: 'Course' })
 
   return (
     <div className="page">
@@ -44,7 +44,7 @@ export default function Layout() {
             <div>
               <p className="brand-kicker">PRACTICE · THIS BROWSER</p>
               <h1 className="brand-title">{SITE_TITLE}</h1>
-              <p className="brand-tag">Gender, reading, gaps, pronouns, verbs, sentences, translation, practice drills, and Goethe quizzes are open. The course is for the admin.</p>
+              <p className="brand-tag">Gender, reading, gaps, pronouns, verbs, sentences, translation, practice drills, Goethe quizzes, and the course are open.</p>
             </div>
           </div>
 
@@ -88,7 +88,7 @@ export default function Layout() {
         </nav>
 
         {isGuest ? (
-          <div className="guest-banner">Games, practice drills, Goethe quizzes, and comments are open. The course stays closed until an admin logs on.</div>
+          <div className="guest-banner">Games, practice drills, Goethe quizzes, the course, and comments are open.</div>
         ) : null}
 
         <div className="body-grid" style={{ gridTemplateColumns: '1fr' }}>

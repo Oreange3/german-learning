@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import ArticleChart from '../components/ArticleChart.jsx'
+import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 import { courseGroups, studyOrder } from '../data/orangeCourse.js'
 
 function tidy(value) {
@@ -9,18 +10,26 @@ function tidy(value) {
 function Check({ item }) {
   const [value, setValue] = useState('')
   const [state, setState] = useState('')
+  const answerRef = useRef(null)
 
   function tryAnswer(event) {
     event.preventDefault()
     setState(tidy(value) === tidy(item.a) ? 'right' : 'wrong')
   }
 
+  function insertLetter(letter) {
+    const { next, caret } = insertGermanLetter(answerRef.current, value, letter)
+    setValue(next)
+    requestAnimationFrame(() => focusCaret(answerRef.current, caret))
+  }
+
   return (
     <form className="course-check" onSubmit={tryAnswer}>
       <label>
         {item.q}
-        <input value={value} onChange={(event) => setValue(event.target.value)} />
+        <input ref={answerRef} value={value} onChange={(event) => setValue(event.target.value)} />
       </label>
+      <GermanKeys onInsert={insertLetter} />
       <button type="submit" className="btn">
         Check
       </button>
