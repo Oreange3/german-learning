@@ -1,7 +1,17 @@
 import { useEffect, useRef } from 'react'
-import { numberFromKey } from '../lib/numberKey.js'
 
 const LETTERS = ['ä', 'ö', 'ü', 'ß']
+
+const ALT_LETTER = {
+  Digit1: 0,
+  Digit2: 1,
+  Digit3: 2,
+  Digit4: 3,
+  Numpad1: 0,
+  Numpad2: 1,
+  Numpad3: 2,
+  Numpad4: 3,
+}
 
 export function insertGermanLetter(element, value, letter) {
   const start = element && typeof element.selectionStart === 'number' ? element.selectionStart : value.length
@@ -29,13 +39,13 @@ export default function GermanKeys({ onInsert, disabled, fieldRef }) {
 
   useEffect(() => {
     function onKey(event) {
-      if (disabled) return
-      const number = numberFromKey(event)
-      if (!number || number > LETTERS.length) return
+      if (disabled || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const index = ALT_LETTER[event.code]
+      if (index === undefined) return
       const field = fieldRef?.current
       if (!field || document.activeElement !== field) return
       event.preventDefault()
-      insertRef.current(LETTERS[number - 1])
+      insertRef.current(LETTERS[index])
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -49,11 +59,11 @@ export default function GermanKeys({ onInsert, disabled, fieldRef }) {
           type="button"
           className="btn german-key"
           disabled={disabled}
-          aria-keyshortcuts={`${index + 1}`}
+          aria-keyshortcuts={`Alt+${index + 1}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onInsert(letter)}
         >
-          <span className="choice-num">{index + 1}</span>
+          <span className="choice-num">Alt+{index + 1}</span>
           {letter}
         </button>
       ))}
