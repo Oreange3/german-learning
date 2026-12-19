@@ -1,8 +1,99 @@
 import { useEffect, useRef, useState } from 'react'
 import GermanKeys, { focusCaret, insertGermanLetter } from '../components/GermanKeys.jsx'
 import { countBySkill, goetheLevels, goetheQuizzes, officialPracticeUrl } from '../data/goethe/index.js'
+import { clearGoetheQuiz, goetheExportQuizzes, writeGoetheQuiz } from '../lib/goetheProgress.js'
 import { isTypingTarget, numberFromKey } from '../lib/numberKey.js'
 import { playResult, primeAudio } from '../lib/sound.js'
+
+function downloadText(filename, text) {
+  const blob = new Blob([`\uFEFF${text}`], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+function exportStamp(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`
+}
+
+function exportWhen(date = new Date()) {
+  return date.toLocaleString()
+}
+
+function questionLine(quiz) {
+  const total = quiz.total || quiz.answers.length
+  const at = quiz.at || quiz.answers.length
+  if (quiz.done) return `Question: finished, ${total} of ${total}`
+  const prompt = quiz.prompt ? ` · ${quiz.prompt}` : ''
+  return `Question: ${at} of ${total}${prompt}`
+}
+
+function goetheExportText(quizzes) {
+  const blocks = []
+  let answered = 0
+  let closed = 0
+  let correct = 0
+
+  for (const quiz of quizzes) {
+    const lines = [
+      `Course: ${quiz.title} · ${quiz.audience} · ${quiz.paper}`,
+      questionLine(quiz),
+    ]
+    quiz.answers.forEach((row, index) => {
+      answered += 1
+      const head = `${index + 1}. ${row.skill || 'Question'}${row.teil ? ` · ${row.teil}` : ''}`
+      if (row.open) {
+        lines.push(
+          [
+            head,
+            `   ${row.prompt}`,
+            `   You: ${row.yours || ''}`,
+            `   Model: ${row.answer || ''}`,
+            row.why ? `   Note: ${row.why}` : '',
+          ]
+            .filter(Boolean)
+            .join('\n'),
+        )
+        return
+      }
+      closed += 1
+      if (row.correct) correct += 1
+      lines.push(
+        [
+          head,
+          `   ${row.prompt}`,
+          `   You: ${row.yours || ''}`,
+          `   Right: ${row.answer || ''}`,
+          `   Result: ${row.correct ? 'correct' : 'mistake'}`,
+          row.why ? `   Note: ${row.why}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      )
+    })
+    blocks.push(lines.join('\n\n'))
+  }
+
+  return [
+    'Goethe answers',
+    `Exported: ${exportWhen()}`,
+    `Answered: ${answered}`,
+    `Closed questions: ${correct} of ${closed} correct`,
+    `Mistakes: ${closed - correct}`,
+    '',
+    blocks.join('\n\n'),
+    '',
+  ].join('\n')
+}
+
+function exportGoethe(quizzes) {
+  if (!quizzes.length) return
+  downloadText(`goethe-answers-${exportStamp()}.txt`, goetheExportText(quizzes))
+}
 
 function skillLine(quiz) {
   return countBySkill(quiz)
@@ -11,6 +102,7 @@ function skillLine(quiz) {
 }
 
 function QuizList({ onStart }) {
+  const saved = goetheExportQuizzes()
   return (
     <>
       <section className="panel">
@@ -24,10 +116,13 @@ function QuizList({ onStart }) {
           These are original classroom questions in the shape of those papers. They are not the Goethe-Institut PDFs.
           The official sets stay on the Goethe site.
         </p>
-        <p>
+        <p className="form-actions">
           <a className="btn" href={officialPracticeUrl} target="_blank" rel="noreferrer">
             Official free papers
           </a>
+          <button type="button" className="btn" onClick={() => exportGoethe(saved)} disabled={!saved.length}>
+            Export
+          </button>
         </p>
       </section>
       {goetheLevels.map((level) => (
@@ -46,7 +141,14 @@ function QuizList({ onStart }) {
                     {quiz.questions.length} questions · {skillLine(quiz)}
                   </p>
                   <p>
-                    <button type="button" className="btn btn-gold" onClick={() => onStart(quiz.id)}>
+                    <button
+                      type="button"
+                      className="btn btn-gold"
+                      onClick={() => {
+                        clearGoetheQuiz(quiz.id)
+                        onStart(quiz.id)
+                      }}
+                    >
                       Start
                     </button>
                   </p>
@@ -107,6 +209,8 @@ function QuestionCard({ item, index, total, onRecord }) {
       onRecord({
         id: item.id,
         open: false,
+        skill: item.skill,
+        teil: item.teil,
         correct: picked === item.answer,
         prompt: item.prompt,
         yours: picked,
@@ -118,6 +222,8 @@ function QuestionCard({ item, index, total, onRecord }) {
     onRecord({
       id: item.id,
       open: true,
+      skill: item.skill,
+      teil: item.teil,
       prompt: item.prompt,
       yours: draft.trim(),
       answer: item.model,
@@ -250,6 +356,23 @@ function Summary({ quiz, log, onBack, onAgain }) {
         <p>Every closed question was right.</p>
       ) : null}
       <p className="form-actions">
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            exportGoethe([
+              {
+                ...quiz,
+                answers: log,
+                at: quiz.questions.length,
+                total: quiz.questions.length,
+                done: true,
+              },
+            ])
+          }
+        >
+          Export
+        </button>
         <button type="button" className="btn btn-gold" onClick={onAgain}>
           Start this quiz again
         </button>
@@ -268,7 +391,14 @@ function Runner({ quiz, onBack }) {
   const finished = log.length === quiz.questions.length
 
   function record(entry) {
-    setLog((prev) => [...prev, entry])
+    const next = [...log, entry]
+    setLog(next)
+    writeGoetheQuiz(quiz, next, {
+      at: Math.min(next.length + 1, quiz.questions.length),
+      total: quiz.questions.length,
+      prompt: quiz.questions[next.length]?.prompt || '',
+      done: next.length === quiz.questions.length,
+    })
     setIndex((value) => value + 1)
   }
 
@@ -301,6 +431,28 @@ function Runner({ quiz, onBack }) {
         </span>
       </h2>
       <QuestionCard key={item.id} item={item} index={index} total={quiz.questions.length} onRecord={record} />
+      {log.length ? (
+        <p className="form-actions">
+          <button
+            type="button"
+            className="btn"
+            onClick={() =>
+              exportGoethe([
+                {
+                  ...quiz,
+                  answers: log,
+                  at: index + 1,
+                  total: quiz.questions.length,
+                  prompt: item.prompt,
+                  done: false,
+                },
+              ])
+            }
+          >
+            Export
+          </button>
+        </p>
+      ) : null}
     </section>
   )
 }

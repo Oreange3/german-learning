@@ -46,7 +46,12 @@ function downloadText(filename, text) {
   URL.revokeObjectURL(url)
 }
 
-function translateExportText(answers) {
+function exportStamp(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`
+}
+
+function translateExportText(answers, place = {}) {
   const blocks = []
   let answered = 0
   let correct = 0
@@ -75,6 +80,9 @@ function translateExportText(answers) {
     answered,
     text: [
       'Translate answers',
+      `Exported: ${new Date().toLocaleString()}`,
+      `Course: ${place.course || 'Translate'}`,
+      `Question: ${place.question || ''}`,
       `Answered: ${answered}`,
       `Correct: ${correct}`,
       `Mistakes: ${answered - correct}`,
@@ -182,10 +190,12 @@ export default function TranslateGame() {
   }
 
   function exportAnswers() {
-    const exported = translateExportText(progress.answers)
+    const exported = translateExportText(progress.answers, {
+      course: `Translate · ${pronounInfo?.label || pronoun}`,
+      question: sentence ? `${index + 1} of ${deck.length} · ${sentence.en}` : `0 of ${deck.length}`,
+    })
     if (!exported.answered) return
-    const stamp = new Date().toISOString().slice(0, 10)
-    downloadText(`translate-answers-${stamp}.txt`, exported.text)
+    downloadText(`translate-answers-${exportStamp()}.txt`, exported.text)
   }
 
   function insertLetter(letter) {
