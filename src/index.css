@@ -2323,6 +2323,87 @@ textarea {
   margin: 16px 0 0;
 }
 
+.translate-map-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.translate-map-toggle .btn {
+  margin: 0;
+  min-height: 42px;
+}
+
+.translate-map {
+  margin: 0 0 16px;
+  padding: 14px 14px 8px;
+  background: #1a1816;
+  border: 1px solid var(--line);
+}
+
+.translate-map-part {
+  margin: 0 0 14px;
+}
+
+.translate-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.translate-map-head p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.translate-map-head .btn {
+  margin: 0;
+  min-height: 36px;
+  padding: 8px 12px;
+}
+
+.translate-map-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.translate-num {
+  min-height: 36px;
+  padding: 6px 4px;
+  color: var(--ink);
+  background: #322e29;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+  font: 650 13px/1.2 var(--font);
+}
+
+.translate-num:hover {
+  border-color: #a89886;
+  background: #3b352f;
+}
+
+.translate-num.is-right {
+  color: #d7f5d2;
+  background: #1d3a22;
+  border-color: #2f7d3a;
+}
+
+.translate-num.is-wrong {
+  color: #ffe4e1;
+  background: #5a2420;
+  border-color: #b42318;
+}
+
+.translate-num.is-current {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
 @media (max-width: 700px) {
   .translate-game {
     padding: 16px 12px 14px;
@@ -2342,7 +2423,12 @@ textarea {
 
   .translate-nav .btn,
   .translate-actions .btn,
-  .translate-clear .btn {
+  .translate-clear .btn,
+  .translate-map-toggle .btn {
     flex: 1 1 120px;
+  }
+
+  .translate-map-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
