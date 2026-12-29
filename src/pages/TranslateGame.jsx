@@ -31,6 +31,41 @@ function clampIndex(index, length) {
   return Math.min(Math.max(0, index), length - 1)
 }
 
+function answerTone(item, answers) {
+  const answer = answers[item.id]
+  if (!answer?.checked) return ''
+  return checkTranslation(answer.typed || '', item.de).exact ? 'is-right' : 'is-wrong'
+}
+
+function partsFromDeck(deck) {
+  const parts = []
+  deck.forEach((item, itemIndex) => {
+    const last = parts[parts.length - 1]
+    if (!last || last.id !== item.group) {
+      const info = translateGroups.find((entry) => entry.id === item.group)
+      parts.push({
+        id: item.group,
+        label: groupLabel(info) || item.group,
+        start: itemIndex,
+        items: [{ item, index: itemIndex }],
+      })
+      return
+    }
+    last.items.push({ item, index: itemIndex })
+  })
+  return parts
+}
+
+function retryAnswers(answers, ids) {
+  const next = { ...answers }
+  for (const id of ids) {
+    const prev = next[id]
+    if (!prev) continue
+    next[id] = { typed: prev.typed || '', checked: false }
+  }
+  return next
+}
+
 function groupLabel(item) {
   if (!item) return ''
   return item.bank === 2 ? `B2 · ${item.name}` : item.name
@@ -108,6 +143,7 @@ function flatIndex(progress, deck) {
 export default function TranslateGame() {
   const [progress, setProgress] = useState(readTranslateProgress)
   const [draft, setDraft] = useState('')
+  const [mapOpen, setMapOpen] = useState(false)
   const answerRef = useRef(null)
   const pronoun = translatePronouns.some((item) => item.id === progress.pronoun) ? progress.pronoun : 'ich'
   const deck = useMemo(() => sentencesForPronoun(pronoun), [pronoun])
@@ -131,6 +167,9 @@ export default function TranslateGame() {
     () => Object.values(progress.answers).filter((answer) => answer?.checked).length,
     [progress.answers],
   )
+  const parts = useMemo(() => partsFromDeck(deck), [deck])
+  const currentPart = parts.find((part) => part.id === sentence?.group) || null
+  const partNumber = currentPart ? parts.findIndex((part) => part.id === currentPart.id) + 1 : 0
 
   useEffect(() => {
     writeTranslateProgress({
@@ -164,8 +203,45 @@ export default function TranslateGame() {
     update({ ...progress, pronoun: nextPronoun, group: 'g1', index: 0, flat: true })
   }
 
+  function showIndex(nextIndex) {
+    const clamped = clampIndex(nextIndex, deck.length)
+    const nextSentence = deck[clamped]
+    setDraft(nextSentence ? progress.answers[nextSentence.id]?.typed || '' : '')
+    update({ ...progress, index: clamped, flat: true })
+  }
+
   function go(delta) {
-    update({ ...progress, index: clampIndex(index + delta, deck.length), flat: true })
+    showIndex(index + delta)
+  }
+
+  function jumpTo(nextIndex) {
+    showIndex(nextIndex)
+    setMapOpen(false)
+  }
+
+  function retrySentence() {
+    if (!sentence) return
+    update({
+      ...progress,
+      answers: retryAnswers(progress.answers, [sentence.id]),
+    })
+  }
+
+  function retryPart(part) {
+    if (!part?.items.length) return
+    const nextAnswers = retryAnswers(
+      progress.answers,
+      part.items.map((entry) => entry.item.id),
+    )
+    const startSentence = deck[part.start]
+    setDraft(startSentence ? nextAnswers[startSentence.id]?.typed || '' : '')
+    update({
+      ...progress,
+      answers: nextAnswers,
+      index: part.start,
+      flat: true,
+    })
+    setMapOpen(false)
   }
 
   function submit(event) {
@@ -271,7 +347,65 @@ export default function TranslateGame() {
         {sentence ? `${index + 1} / ${deck.length}` : `0 / ${deck.length}`}
         {` · ${correctCount} correct`}
         {sentence ? ` · ${checked ? 'Done' : 'Not answered yet'}` : ''}
+        {partNumber ? ` · Part ${partNumber} of ${parts.length}` : ''}
       </p>
+
+      <p className="translate-map-toggle">
+        <button
+          type="button"
+          className="btn"
+          aria-expanded={mapOpen}
+          aria-controls="translate-number-map"
+          onClick={() => setMapOpen((open) => !open)}
+        >
+          {mapOpen ? 'Hide numbers' : 'Numbers'}
+        </button>
+        {currentPart ? (
+          <button type="button" className="btn" onClick={() => retryPart(currentPart)}>
+            Try this part again
+          </button>
+        ) : null}
+      </p>
+
+      {mapOpen ? (
+        <div className="translate-map" id="translate-number-map">
+          <p className="hint">
+            Click a number to open that sentence. Green is right. Red is wrong. Unmarked is not answered yet.
+          </p>
+          {parts.map((part, partIndex) => (
+            <section className="translate-map-part" key={part.id}>
+              <div className="translate-map-head">
+                <p>
+                  Part {partIndex + 1} · {part.label}
+                </p>
+                <button type="button" className="btn" onClick={() => retryPart(part)}>
+                  Try this part again
+                </button>
+              </div>
+              <div className="translate-map-grid" role="group" aria-label={`Part ${partIndex + 1} sentences`}>
+                {part.items.map(({ item, index: itemIndex }) => {
+                  const tone = answerTone(item, progress.answers)
+                  const current = itemIndex === index
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`translate-num${tone ? ` ${tone}` : ''}${current ? ' is-current' : ''}`}
+                      aria-current={current ? 'true' : undefined}
+                      aria-label={`Sentence ${itemIndex + 1}${
+                        tone === 'is-right' ? ', right' : tone === 'is-wrong' ? ', wrong' : ', not answered'
+                      }`}
+                      onClick={() => jumpTo(itemIndex)}
+                    >
+                      {itemIndex + 1}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : null}
 
       {sentence ? (
         <div className="translate-stage">
@@ -310,6 +444,11 @@ export default function TranslateGame() {
               <button className="btn btn-gold" type="submit" disabled={checked || !draft.trim()}>
                 Check
               </button>
+              {checked ? (
+                <button className="btn" type="button" onClick={retrySentence}>
+                  Try again
+                </button>
+              ) : null}
               <button className="btn" type="button" onClick={() => go(1)} disabled={index >= deck.length - 1}>
                 {checked ? 'Next' : 'Skip'}
               </button>
