@@ -122,7 +122,7 @@ export const a2Lessons = {
     ],
     speak: 'Move three objects around a room using Wohin? then say where they are (Wo?).',
     write: 'Six sentences: three Wo?, three Wohin?',
-    studyIds: ['prepositions', 'articles-dative', 'articles-akkusativ'],
+    studyIds: ['prepositions', 'prepositions-two-way', 'articles-dative', 'articles-akkusativ'],
   }),
 
   'kb-a2-03': L({
@@ -895,7 +895,7 @@ export const a2Lessons = {
     ],
     speak: 'Offer two evening options and decide with lieber.',
     write: 'A chat: three messages proposing a plan.',
-    studyIds: ['prepositions'],
+    studyIds: ['prepositions', 'prepositions-two-way'],
   }),
 
   'kb-a2-20': L({

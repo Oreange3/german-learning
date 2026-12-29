@@ -199,7 +199,7 @@ export const b1Grammar = [
       ex('Es kommt darauf an, wie viel Zeit wir haben.', 'It depends on how much time we have.'),
     ],
     exam: 'Sprachbausteine (telc); natural Sprechen. Grammatik aktiv Kap. 58–59.',
-    related: [],
+    related: ['prepositions-verbs'],
   }),
   gp({
     id: 'b1-genitiv',

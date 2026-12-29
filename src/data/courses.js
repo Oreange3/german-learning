@@ -1,6 +1,7 @@
 import { caseCategory, caseLessons } from './cases.js'
 import { examPrograms } from './examPrep.js'
 import { extraLessons } from './extraLessons.js'
+import { prepositionLessons } from './prepositions.js'
 import { sentenceCategory, sentenceLessons } from './sentence.js'
 
 export const courseTree = [
@@ -113,6 +114,8 @@ export const courseTree = [
           { id: 'a2-perfekt', title: 'Perfekt stories' },
           { id: 'a2-weil-dass', title: 'weil, dass, word order' },
           { id: 'a2-adj-endings', title: 'Adjective endings' },
+          { id: 'prepositions-two-way', title: 'Two-way prepositions' },
+          { id: 'prepositions-verbs', title: 'Verbs with prepositions' },
         ],
       },
       {
@@ -585,38 +588,6 @@ const coreLessons = {
       },
     ],
   },
-  'prepositions': {
-    category: 'function',
-    level: 'A1',
-    title: 'Prepositions',
-    teaser: 'Little words that glue sentences together.',
-    wordIds: ['in', 'auf', 'mit', 'fuer', 'von', 'zu', 'an', 'bei', 'nach', 'aus', 'ueber', 'vor', 'durch', 'ohne'],
-    points: [
-      'mit, zu, von, bei, nach, aus usually take dative. für usually takes accusative.',
-      'nach + city/country without an article: nach Berlin, nach Deutschland. But in die Stadt.',
-      'Learn them in chunks: mit dir, für dich, aus Spanien, nach Hause.',
-    ],
-    tables: [
-      {
-        caption: 'Fixed-case prepositions',
-        headers: ['Case', 'Prepositions', 'Example'],
-        rows: [
-          ['Accusative', 'für, durch, ohne, um, gegen, bis', 'Das Geschenk ist für dich.'],
-          ['Dative', 'mit, zu, von, bei, nach, aus, seit, außer', 'Ich fahre mit dem Bus.'],
-          ['Genitive (A2–B1 writing)', 'wegen, trotz, während, statt', 'wegen des Wetters'],
-        ],
-      },
-      {
-        caption: 'Wechselpräpositionen (Wo? dat. / Wohin? acc.)',
-        headers: ['Prep.', 'Location (Wo?)', 'Movement (Wohin?)'],
-        rows: [
-          ['in', 'Ich bin in der Stadt.', 'Ich gehe in die Stadt.'],
-          ['auf', 'Das Buch liegt auf dem Tisch.', 'Ich lege es auf den Tisch.'],
-          ['an', 'Sie steht an der Ecke.', 'Wir gehen an die Ecke.'],
-        ],
-      },
-    ],
-  },
   'phrases-greetings': {
     category: 'everyday',
     level: 'A1',
@@ -667,7 +638,7 @@ const coreLessons = {
   },
 }
 
-export const lessons = { ...coreLessons, ...caseLessons, ...sentenceLessons, ...extraLessons }
+export const lessons = { ...coreLessons, ...caseLessons, ...sentenceLessons, ...prepositionLessons, ...extraLessons }
 
 export function walkCourse() {
   const rows = []
@@ -848,6 +819,18 @@ export const programs = [
       { kind: 'lesson', id: 'cases-genitive' },
       { kind: 'lesson', id: 'cases-genitive-verbs' },
       { kind: 'practice', id: 'cases', title: 'Practice: case tables' },
+    ],
+  },
+  {
+    id: 'prepositions-track',
+    title: 'Prepositions',
+    level: 'A1',
+    blurb: 'Nicos Weg order: place and time, then two-way Wo?/Wohin?, then verbs with a fixed preposition.',
+    steps: [
+      { kind: 'lesson', id: 'prepositions', title: 'Prepositions' },
+      { kind: 'lesson', id: 'prepositions-two-way', title: 'Two-way prepositions' },
+      { kind: 'lesson', id: 'prepositions-verbs', title: 'Verbs with prepositions' },
+      { kind: 'lesson', id: 'cases-genitive-preps', title: 'Genitive prepositions' },
     ],
   },
   {

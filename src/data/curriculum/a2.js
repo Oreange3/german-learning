@@ -78,7 +78,7 @@ export const a2Grammar = [
       ex('Wir treffen uns vor dem Kino. Geh vor das Kino.', 'We meet in front of the cinema. Go to the front of the cinema.'),
     ],
     exam: 'Housing, city, hotel. Grammatik aktiv Kap. 35–38.',
-    related: ['prepositions'],
+    related: ['prepositions', 'prepositions-two-way'],
   }),
   gp({
     id: 'a2-praeteritum',
@@ -198,7 +198,7 @@ export const a2Grammar = [
       ex('Ich komme aus den Bergen vom Skifahren.', 'I am coming from the mountains from skiing.'),
     ],
     exam: 'Directions, hotel, travel. Grammatik aktiv Kap. 37–39.',
-    related: ['prepositions'],
+    related: ['prepositions', 'prepositions-two-way'],
   }),
   gp({
     id: 'a2-dat-verbs',

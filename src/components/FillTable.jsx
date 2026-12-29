@@ -77,51 +77,53 @@ export default function FillTable({ caption, help, headers, rows }) {
       {caption && <h3>{caption}</h3>}
       {help && <p className="hint">{help}</p>}
       <GermanKeys onInsert={insertLetter} disabled={!activeKey} fieldRef={activeField} />
-      <table className="grid-table drill-table">
-        <thead>
-          <tr>
-            {headers.map((header) => (
-              <th key={header}>{header}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, r) => (
-            <tr key={`r-${r}`}>
-              {row.map((cell, c) => {
-                if (!isBlankCell(cell)) {
-                  return <td key={`${r}-${c}`}>{cell}</td>
-                }
-                const key = `${r}-${c}`
-                const guess = values[key] || ''
-                const ok = answersMatch(guess, answersFor(cell))
-                let cls = 'fill-wrap'
-                if (checked && guess) cls += ok ? ' cell-ok' : ' cell-bad'
-                if (checked && !guess) cls += ' cell-bad'
-                return (
-                  <td key={key} className={cls}>
-                    <input
-                      ref={(node) => {
-                        inputs.current[key] = node
-                      }}
-                      className="fill-input"
-                      value={guess}
-                      onChange={(event) => setValue(key, event.target.value)}
-                      onFocus={() => {
-                        setActiveKey(key)
-                        activeField.current = inputs.current[key]
-                      }}
-                      aria-label={`${headers[c] || 'answer'} row ${r + 1}`}
-                      autoComplete="off"
-                      autoCapitalize="off"
-                    />
-                  </td>
-                )
-              })}
+      <div className="table-wrap">
+        <table className="grid-table drill-table">
+          <thead>
+            <tr>
+              {headers.map((header) => (
+                <th key={header}>{header}</th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row, r) => (
+              <tr key={`r-${r}`}>
+                {row.map((cell, c) => {
+                  if (!isBlankCell(cell)) {
+                    return <td key={`${r}-${c}`}>{cell}</td>
+                  }
+                  const key = `${r}-${c}`
+                  const guess = values[key] || ''
+                  const ok = answersMatch(guess, answersFor(cell))
+                  let cls = 'fill-wrap'
+                  if (checked && guess) cls += ok ? ' cell-ok' : ' cell-bad'
+                  if (checked && !guess) cls += ' cell-bad'
+                  return (
+                    <td key={key} className={cls}>
+                      <input
+                        ref={(node) => {
+                          inputs.current[key] = node
+                        }}
+                        className="fill-input"
+                        value={guess}
+                        onChange={(event) => setValue(key, event.target.value)}
+                        onFocus={() => {
+                          setActiveKey(key)
+                          activeField.current = inputs.current[key]
+                        }}
+                        aria-label={`${headers[c] || 'answer'} row ${r + 1}`}
+                        autoComplete="off"
+                        autoCapitalize="off"
+                      />
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="form-actions">
         <button className="btn btn-gold" type="button" onClick={check}>
           Check table

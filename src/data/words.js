@@ -307,6 +307,15 @@ export const words = [
   entry(283, 'Heimat', 'home / belonging', 'noun', { article: 'die', plural: 'Heimaten', note: 'rarely plural', exDe: 'Heimat ist für mich Sprache.', exEn: 'Home, for me, is language.' }),
   entry(284, 'Rückruf', 'callback', 'noun', { id: 'rueckruf', article: 'der', plural: 'Rückrufe', exDe: 'Bitte um einen Rückruf.', exEn: 'Please call back.' }),
   entry(285, 'Ausbildung', 'vocational training', 'noun', { article: 'die', plural: 'Ausbildungen', exDe: 'Die Ausbildung dauert drei Jahre.', exEn: 'The training lasts three years.' }),
+
+  entry(286, 'um', ['around', 'at (clock time)'], 'preposition', { exDe: 'Der Kurs beginnt um neun.', exEn: 'The course starts at nine. (Deutsche Welle, Emmas Tag)' }),
+  entry(287, 'seit', ['since', 'for (still true)'], 'preposition', { exDe: 'Nico lernt seit einem Monat Deutsch.', exEn: 'Nico has been learning German for a month. (Deutsche Welle, Lebenslinien)' }),
+  entry(288, 'bis', ['until', 'as far as'], 'preposition', { exDe: 'Ich arbeite von acht bis fünf.', exEn: 'I work from eight to five. (Deutsche Welle, Emmas Tag)' }),
+  entry(289, 'hinter', 'behind', 'preposition', { exDe: 'Emma steht hinter dem Stuhl.', exEn: 'Emma is standing behind the chair. (Deutsche Welle, Wo ist der Aufzug?)' }),
+  entry(290, 'neben', ['next to', 'beside'], 'preposition', { exDe: 'Emma steht neben dem Stuhl.', exEn: 'Emma is standing next to the chair. (Deutsche Welle, Wo ist der Aufzug?)' }),
+  entry(291, 'unter', 'under', 'preposition', { exDe: 'Das Schild ist unter dem Fenster.', exEn: 'The sign is under the window. (Deutsche Welle, Wo ist der Aufzug?)' }),
+  entry(292, 'zwischen', 'between', 'preposition', { exDe: 'Emma steht zwischen den Stühlen.', exEn: 'Emma is standing between the chairs. (Deutsche Welle, Wo ist der Aufzug?)' }),
+  entry(293, 'gegen', ['against', 'around (approximate time)'], 'preposition', { exDe: 'Gegen 20 Uhr gibt es nur wenige Kunden.', exEn: 'Around 8 p.m. there are usually only a few customers. (Lingolia, temporale Präpositionen)' }),
 ]
 
 const byId = new Map(words.map((word) => [word.id, word]))
